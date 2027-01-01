@@ -137,9 +137,8 @@ When **Vita Wi-Fi** has a green tick, it is the iPhone's turn.
 2. Keep VitaPlay open on the Vita.
 3. On the iPhone, open **Settings > Bluetooth** and tap **PS Vita**.
 4. Accept the pairing request. The Vita confirms the code by itself.
-5. If the iPhone asks whether to use CarPlay, accept. If it offers **CarPlay Ultra**, decline it: VitaPlay
-   only does regular CarPlay.
-6. If it asks for a code, type **3939**.
+5. If the iPhone asks for a code, type **3939**.
+6. Accept the **CarPlay notification** on the iPhone. It may say "CarPlay Ultra": accept it too, you get the same CarPlay.
 
 Keep the iPhone unlocked until the picture appears. The green ticks fill up one after the other:
 

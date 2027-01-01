@@ -99,38 +99,38 @@ It starts by creating its Wi-Fi network. This usually takes about ten seconds.
 When the first step has a green tick, it is the iPhone‚Äôs turn.
 
 26
-00:02:36,898 --> 00:02:43,488
+00:02:36,898 --> 00:02:43,573
 On the iPhone, turn Personal Hotspot off. Keep Wi-Fi and Bluetooth on.
 
 27
-00:02:43,538 --> 00:02:50,158
+00:02:43,623 --> 00:02:49,223
 Open Settings, then Bluetooth, and tap PS Vita. Accept the pairing request.
 
 28
-00:02:50,208 --> 00:02:58,713
-Keep the iPhone unlocked. If it asks for a code, type 3939. If it offers CarPlay Ultra, decline.
+00:02:49,273 --> 00:02:56,838
+Keep the iPhone unlocked. If it asks for a code, type 3939. Then accept the CarPlay notification on the iPhone.
 
 29
-00:02:58,763 --> 00:03:03,603
+00:02:56,888 --> 00:03:01,408
 The ticks turn green one after the other, and CarPlay fills the screen.
 
 30
-00:03:05,003 --> 00:03:10,168
+00:03:02,808 --> 00:03:07,973
 One thing is missing: the sound. VitaPlay only shows the picture.
 
 31
-00:03:10,218 --> 00:03:17,005
+00:03:08,023 --> 00:03:14,810
 Connect the iPhone to a Bluetooth speaker, or to a receiver in the car stereo. Then choose it in Control Center.
 
 32
-00:03:18,405 --> 00:03:24,650
+00:03:16,210 --> 00:03:22,455
 From now on, open VitaPlay and leave the iPhone alone. The Vita calls it by itself.
 
 33
-00:03:26,050 --> 00:03:31,750
+00:03:23,855 --> 00:03:29,555
 VitaPlay tells you which step is stuck, why, and how to fix it.
 
 34
-00:03:33,150 --> 00:03:39,330
+00:03:30,955 --> 00:03:37,135
 The written guide has all the details, a list of problems, and how to uninstall. Keep your eyes on the road.
 

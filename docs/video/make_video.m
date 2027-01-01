@@ -411,8 +411,9 @@ static void sc_pair(double t, const double *at) {
             disc(200, mix(400, 292, ease(t, tap - .9, .7)), 24, BLUE, .5 * f);
             double d = ease(t, pair - .4, .25) * (1 - ease(t, go - .2, .25));
             if (d > 0) { box(0, 0, 360, 760, 0, 0, .35 * d); box(40, 290, 280, 176, 20, 0xffffff, d); text("Pair with PS Vita?", 180, 340, BOLD, 23, 0x15171c, d, 1); text("Code 123456", 180, 374, REG, 20, 0x5a6070, d, 1); segment(40, 404, 320, 404, 0xd5d8e0, d, 1.5); text("Pair", 180, 444, BOLD, 24, 0x1c6fdc, d, 1); }
-            double c = ease(t, at[2] + .3, .3) * (1 - ease(t, show - .2, .3));
-            if (c > 0) { box(24, 520, 312, 176, 18, 0xffffff, c); text("If it asks:", 48, 560, BOLD, 21, 0x15171c, c, 0); text("Code: 3939", 48, 600, MED, 21, 0x15171c, c, 0); text("CarPlay: accept", 48, 634, MED, 21, 0x15171c, c, 0); text("CarPlay Ultra: decline", 48, 668, MED, 21, 0x15171c, c, 0); }
+            double gone = 1 - ease(t, show - .2, .3), c = ease(t, at[2] + 1.5, .3) * gone, n = ease(t, show - 3.1, .3) * gone;
+            if (c > 0) { box(24, 372, 312, 110, 18, 0xffffff, c); text("If it asks for a code:", 180, 414, MED, 21, 0x5a6070, c, 1); text("3939", 180, 458, BOLD, 32, 0x15171c, c, 1); }
+            if (n > 0) { box(24, 506, 312, 176, 20, 0xffffff, n); text("CarPlay", 180, 550, BOLD, 25, 0x15171c, n, 1); text("Use CarPlay with VitaPlay?", 180, 586, REG, 20, 0x5a6070, n, 1); segment(24, 618, 336, 618, 0xd5d8e0, n, 1.5); text("Accept", 180, 660, BOLD, 25, 0x1c6fdc, n, 1); }
         }
     });
     note("Simplified drawings of the iPhone and of CarPlay", 1);
@@ -492,7 +493,7 @@ static const scene scenes[] = {
     {8, "Pair the iPhone, only once", sc_pair, {
         {"On the iPhone, turn Personal Hotspot off. Keep Wi-Fi and Bluetooth on.", NULL},
         {"Open Settings, then Bluetooth, and tap PS Vita. Accept the pairing request.", NULL},
-        {"Keep the iPhone unlocked. If it asks for a code, type 3939. If it offers CarPlay Ultra, decline.", "Keep the iPhone unlocked. If it asks for a code, type thirty-nine, thirty-nine. If it offers CarPlay Ultra, decline."},
+        {"Keep the iPhone unlocked. If it asks for a code, type 3939. Then accept the CarPlay notification on the iPhone.", "Keep the iPhone unlocked. If it asks for a code, type thirty-nine, thirty-nine. Then accept the CarPlay notification on the iPhone."},
         {"The ticks turn green one after the other, and CarPlay fills the screen.", NULL}}},
     {9, "Get the sound", sc_sound, {
         {"One thing is missing: the sound. VitaPlay only shows the picture.", NULL},
