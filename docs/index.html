@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VitaPlay installation video</title>
+<meta name="description" content="How to install VitaPlay, wireless CarPlay on a hacked PS Vita, step by step. Video, 3 min 37 s, with captions.">
+<meta property="og:title" content="VitaPlay installation video">
+<meta property="og:description" content="Wireless CarPlay on a hacked PS Vita, with no router. Step by step, in under four minutes.">
+<meta property="og:image" content="https://zonar0.github.io/vitaplay-carplay/images/video.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235ba7ff'/%3E%3Cpath d='M12 8.5v15L24 16z' fill='%230d0f14'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; --bg: #0d0f14; --panel: #181b22; --edge: #2c313c; --ink: #f1f3f7; --soft: #a9b0bd; --blue: #5ba7ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: clamp(20px, 5vw, 48px) clamp(16px, 4vw, 32px) 56px; }
+  h1 { font-size: clamp(26px, 4.4vw, 40px); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+  p { margin: 0; color: var(--soft); max-width: 62ch; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 24px 0 20px; background: #000; border-radius: 12px; }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  nav { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+  nav a { padding: 11px 20px; border-radius: 10px; border: 1px solid var(--edge); color: var(--ink); text-decoration: none; font-weight: 600; }
+  nav a:hover { border-color: var(--blue); }
+  nav a.main { background: var(--blue); border-color: var(--blue); color: var(--bg); }
+  nav a.main:hover { background: #7dbaff; }
+  h2 { font-size: 21px; margin: 0 0 12px; }
+  ol { list-style: none; margin: 0 0 36px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 4px 16px; }
+  button { width: 100%; display: flex; gap: 14px; align-items: baseline; padding: 10px 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  button:hover { background: var(--panel); }
+  button[aria-current] { background: var(--panel); color: var(--blue); }
+  button span { min-width: 2.6em; color: var(--soft); font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Install VitaPlay, step by step</h1>
+  <p>Wireless CarPlay on a hacked PS Vita, firmware 3.65, with no router. 3 min 37 s, with captions.</p>
+  <video controls playsinline preload="metadata" poster="images/video.png" src="vitaplay-tutorial.mp4">
+    Your browser cannot play this video. <a href="vitaplay-tutorial.mp4">Download it</a> instead.
+  </video>
+  <nav aria-label="Links">
+    <a class="main" href="https://github.com/Zonar0/vitaplay-carplay/releases/download/v1.0-beta/VitaPlay.vpk">Download VitaPlay.vpk</a>
+    <a href="https://github.com/Zonar0/vitaplay-carplay/blob/main/docs/INSTALL.md">Written guide</a>
+    <a href="https://github.com/Zonar0/vitaplay-carplay">GitHub project</a>
+  </nav>
+  <h2>Go to a step</h2>
+  <!-- Seconds from the start, for this vitaplay-tutorial.mp4. Check them when the video is made again. -->
+  <ol id="steps">
+    <li><button data-t="17.1">What you need</button></li>
+    <li><button data-t="44.4">1. Check the Vita</button></li>
+    <li><button data-t="55.8">2. Copy the files</button></li>
+    <li><button data-t="80.6">3. Install the app</button></li>
+    <li><button data-t="92.7">4. Copy the plugins</button></li>
+    <li><button data-t="107.1">5. Turn the plugins on</button></li>
+    <li><button data-t="127.8">6. Restart the Vita</button></li>
+    <li><button data-t="139.9">7. First start</button></li>
+    <li><button data-t="156.2">8. Pair the iPhone</button></li>
+    <li><button data-t="182.1">9. Get the sound</button></li>
+    <li><button data-t="195.5">Every day after that</button></li>
+    <li><button data-t="203.2">If something is stuck</button></li>
+  </ol>
+  <p>You also need your own MFi identity files, which are not included. The English app is a beta: it has not been run on a console yet. The narration is a synthetic voice. Not affiliated with Apple or Sony.</p>
+</main>
+<script>
+  const video = document.querySelector("video"), steps = [...document.querySelectorAll("#steps button")];
+  for (const b of steps) {
+    const t = Math.floor(b.dataset.t), time = document.createElement("span");
+    time.textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+    b.prepend(time);
+    b.addEventListener("click", () => {
+      video.currentTime = Number(b.dataset.t) + .3; // just after the fade
+      video.play();
+      video.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }
+  video.addEventListener("timeupdate", () => {
+    const now = steps.findLast(b => video.currentTime >= Number(b.dataset.t));
+    for (const b of steps) b === now ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current");
+  });
+</script>
+</body>
+</html>
