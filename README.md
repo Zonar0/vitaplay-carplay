@@ -103,3 +103,5 @@ changes in this version were written with the help of Claude, an AI assistant.
 
 Not affiliated with or endorsed by Apple or Sony. CarPlay and iPhone are trademarks of Apple Inc. PS Vita is a
 trademark of Sony Interactive Entertainment.
+
+For any files needed, any infos or any problems send me a friend request on discord : jedeclaremesrevenues
