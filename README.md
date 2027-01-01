@@ -1,5 +1,7 @@
 # VitaPlay: wireless CarPlay on a PS Vita
 
+!!! For any files needed, any infos or any problems send me a friend request on discord : jedeclaremesrevenues !!!
+
 Your hacked PS Vita becomes a wireless CarPlay screen. No router, no computer, no extra box: the Vita creates
 its own Wi-Fi network and calls your iPhone by itself.
 
@@ -104,4 +106,3 @@ changes in this version were written with the help of Claude, an AI assistant.
 Not affiliated with or endorsed by Apple or Sony. CarPlay and iPhone are trademarks of Apple Inc. PS Vita is a
 trademark of Sony Interactive Entertainment.
 
-For any files needed, any infos or any problems send me a friend request on discord : jedeclaremesrevenues
