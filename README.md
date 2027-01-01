@@ -3,9 +3,11 @@
 Your hacked PS Vita becomes a wireless CarPlay screen. No router, no computer, no extra box: the Vita creates
 its own Wi-Fi network and calls your iPhone by itself.
 
-[![Watch the installation video](docs/images/video.png)](docs/vitaplay-tutorial.mp4)
+[![Watch the installation video](docs/images/video.png)](docs/vitaplay-tutorial.mp4?raw=true)
 
-**[Install it, step by step](docs/INSTALL.md)** · **[Watch the video](docs/vitaplay-tutorial.mp4)** · **[Download](../../releases)**
+**[Install it, step by step](docs/INSTALL.md)** · **[Watch the video](docs/vitaplay-tutorial.mp4?raw=true)** · **[Download](../../releases)**
+
+The video is a 13 MB file: GitHub downloads it instead of playing it in the page.
 
 This is a modified version of [VitaPlay by ironmanx75](https://github.com/ironmanx75/vitaplay-release), based
 on [GonzaloCardona's router-free fork](https://github.com/GonzaloCardona/vitaplay-release-ap). They did the hard

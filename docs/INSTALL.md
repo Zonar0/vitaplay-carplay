@@ -3,7 +3,7 @@
 Allow about 30 minutes the first time. You only do it once: after that, you start VitaPlay and the
 Vita calls your iPhone by itself.
 
-Prefer to watch? [Video walkthrough](vitaplay-tutorial.mp4), same steps, same order.
+Prefer to watch? [Video walkthrough](vitaplay-tutorial.mp4?raw=true) (13 MB download), same steps, same order.
 
 > **Before you start.** This installs two kernel plugins. A wrong line in the plugin list can stop your
 > plugins from loading, so step 5 begins with a backup. Everything here can be undone: see
