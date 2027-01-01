@@ -1,136 +1,136 @@
 1
-00:00:00,700 --> 00:00:06,947
+00:00:00,700 --> 00:00:07,110
 This is VitaPlay. It turns a hacked PS Vita into a wireless CarPlay screen for your iPhone.
 
 2
-00:00:07,197 --> 00:00:12,162
+00:00:07,160 --> 00:00:12,705
 No router, no computer in the car: the Vita creates its own Wi-Fi network.
 
 3
-00:00:12,412 --> 00:00:15,893
+00:00:12,755 --> 00:00:16,375
 Here is the whole installation. It takes about half an hour.
 
 4
-00:00:17,293 --> 00:00:26,983
+00:00:17,775 --> 00:00:27,955
 A PS Vita or a PS TV on firmware 3.65, with HENkaku, Ens≈ç and VitaShell. Other firmwares will not work.
 
 5
-00:00:27,233 --> 00:00:31,829
+00:00:28,005 --> 00:00:32,090
 A plugin called VitaControl, so that the Vita agrees to pair with a phone.
 
 6
-00:00:32,079 --> 00:00:37,427
+00:00:32,140 --> 00:00:38,200
 Your own MFi identity files. They are not included, and they must not be shared.
 
 7
-00:00:37,677 --> 00:00:43,098
+00:00:38,250 --> 00:00:43,680
 And the VitaPlay release: the app, with two plugins inside, and a settings file.
 
 8
-00:00:44,498 --> 00:00:50,183
+00:00:45,080 --> 00:00:50,530
 Open the Vita‚Äôs settings. In HENkaku Settings, turn on Enable Unsafe Homebrew.
 
 9
-00:00:50,433 --> 00:00:54,650
+00:00:50,580 --> 00:00:55,090
 Turn Flight Mode off. Turn Wi-Fi and Bluetooth on.
 
 10
-00:00:56,050 --> 00:01:02,574
+00:00:56,490 --> 00:01:02,820
 In VitaShell, press SELECT, then connect the Vita to your computer, over USB or FTP.
 
 11
-00:01:02,824 --> 00:01:07,029
+00:01:02,870 --> 00:01:06,630
 Copy the app and VitaControl anywhere on the memory card.
 
 12
-00:01:07,279 --> 00:01:15,629
+00:01:06,680 --> 00:01:14,770
 The settings file goes in data/VitaPlay. Your two identity files go in the offline-mfi folder inside it.
 
 13
-00:01:15,879 --> 00:01:21,425
+00:01:14,820 --> 00:01:19,920
 Open the settings file and choose your own Wi-Fi password, with 8 characters or more.
 
 14
-00:01:22,825 --> 00:01:29,856
+00:01:21,320 --> 00:01:28,100
 Back in VitaShell, highlight VitaPlay.vpk and press Cross. Accept the warning about extended permissions.
 
 15
-00:01:30,106 --> 00:01:34,277
+00:01:28,150 --> 00:01:31,970
 The VitaPlay bubble appears on the home screen. Don‚Äôt open it yet.
 
 16
-00:01:35,677 --> 00:01:42,284
+00:01:33,370 --> 00:01:40,720
 The app brought two plugins. Open its folder, mark them with Square, press Triangle and choose Copy.
 
 17
-00:01:42,534 --> 00:01:47,840
+00:01:40,770 --> 00:01:46,360
 Paste them in ur0:tai, the plugin folder in the Vita‚Äôs internal memory. Put VitaControl there too.
 
 18
-00:01:49,240 --> 00:01:58,577
+00:01:47,760 --> 00:01:56,820
 The list of plugins is a file called config.txt. If ux0:tai has one, edit that one. Otherwise, edit the one in ur0:tai.
 
 19
-00:01:58,827 --> 00:02:00,889
+00:01:56,870 --> 00:01:58,850
 Make a backup copy first.
 
 20
-00:02:01,139 --> 00:02:09,015
+00:01:58,900 --> 00:02:07,100
 Find the line *KERNEL. Below it, after the lines that are already there, add these three lines. Then save.
 
 21
-00:02:10,415 --> 00:02:14,016
+00:02:08,500 --> 00:02:12,470
 Turn the Vita off completely. Sleep mode is not enough.
 
 22
-00:02:14,266 --> 00:02:20,805
+00:02:12,520 --> 00:02:19,160
 Turn it on again, and keep your finger off the L button while it starts. Holding L turns every plugin off.
 
 23
-00:02:22,205 --> 00:02:27,532
+00:02:20,560 --> 00:02:26,285
 Now open VitaPlay. It shows the four steps of a connection, and what to do next.
 
 24
-00:02:27,782 --> 00:02:33,041
+00:02:26,335 --> 00:02:31,718
 It starts by creating its Wi-Fi network. This usually takes about ten seconds.
 
 25
-00:02:33,291 --> 00:02:37,080
+00:02:31,768 --> 00:02:35,498
 When the first step has a green tick, it is the iPhone‚Äôs turn.
 
 26
-00:02:38,480 --> 00:02:43,586
+00:02:36,898 --> 00:02:43,488
 On the iPhone, turn Personal Hotspot off. Keep Wi-Fi and Bluetooth on.
 
 27
-00:02:43,836 --> 00:02:49,404
+00:02:43,538 --> 00:02:50,158
 Open Settings, then Bluetooth, and tap PS Vita. Accept the pairing request.
 
 28
-00:02:49,654 --> 00:02:57,805
+00:02:50,208 --> 00:02:58,713
 Keep the iPhone unlocked. If it asks for a code, type 3939. If it offers CarPlay Ultra, decline.
 
 29
-00:02:58,055 --> 00:03:02,319
+00:02:58,763 --> 00:03:03,603
 The ticks turn green one after the other, and CarPlay fills the screen.
 
 30
-00:03:03,719 --> 00:03:08,066
+00:03:05,003 --> 00:03:10,168
 One thing is missing: the sound. VitaPlay only shows the picture.
 
 31
-00:03:08,316 --> 00:03:15,006
+00:03:10,218 --> 00:03:17,005
 Connect the iPhone to a Bluetooth speaker, or to a receiver in the car stereo. Then choose it in Control Center.
 
 32
-00:03:16,406 --> 00:03:22,285
+00:03:18,405 --> 00:03:24,650
 From now on, open VitaPlay and leave the iPhone alone. The Vita calls it by itself.
 
 33
-00:03:23,685 --> 00:03:28,909
+00:03:26,050 --> 00:03:31,750
 VitaPlay tells you which step is stuck, why, and how to fix it.
 
 34
-00:03:30,309 --> 00:03:36,790
+00:03:33,150 --> 00:03:39,330
 The written guide has all the details, a list of problems, and how to uninstall. Keep your eyes on the road.
 

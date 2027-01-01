@@ -449,65 +449,65 @@ static void sc_end(double t, const double *at) {
         "Based on VitaPlay by ironmanx75 and the router-free fork by GonzaloCardona",
         "CarPlay protocol code from PlayPort, DiPlay and xcertplay. License: GPL-3.0",
         "Run on one PS Vita 1000, firmware 3.65, with French screens. The English app has not been run on a console yet.",
-        "Not affiliated with Apple or Sony. Narration: macOS synthetic voice.",
+        "Not affiliated with Apple or Sony. Narration: Gemini, a synthetic voice.",
     };
     for (int i = 0; i < 4; i++) text(l[i], W / 2, 540 + i * 58, REG, 29, SOFT, ease(t, .5 + i * .2, .5), 1);
 }
 
 static const scene scenes[] = {
     {0, "VitaPlay: wireless CarPlay on a PS Vita", sc_intro, {
-        {"This is VitaPlay. It turns a hacked PS Vita into a wireless CarPlay screen for your iPhone.", "This is Vita Play. It turns a hacked PS Vita into a wireless CarPlay screen, for your iPhone."},
-        {"No router, no computer in the car: the Vita creates its own Wi-Fi network.", "No router, no computer in the car. The Vita creates its own Wi-Fi network."},
+        {"This is VitaPlay. It turns a hacked PS Vita into a wireless CarPlay screen for your iPhone.", NULL},
+        {"No router, no computer in the car: the Vita creates its own Wi-Fi network.", NULL},
         {"Here is the whole installation. It takes about half an hour.", NULL}}},
     {0, "What you need", sc_need, {
-        {"A PS Vita or a PS TV on firmware 3.65, with HENkaku, Ensō and VitaShell. Other firmwares will not work.", "You need a PS Vita, or a PS TV, on firmware 3.65, with Henkaku, Enso, and Vita Shell. Other firmwares will not work."},
-        {"A plugin called VitaControl, so that the Vita agrees to pair with a phone.", "A plugin called Vita Control, so that the Vita agrees to pair with a phone."},
-        {"Your own MFi identity files. They are not included, and they must not be shared.", "Your own M F I identity files. They are not included, and they must not be shared."},
-        {"And the VitaPlay release: the app, with two plugins inside, and a settings file.", "And the Vita Play release. The app, with two plugins inside, and a settings file."}}},
+        {"A PS Vita or a PS TV on firmware 3.65, with HENkaku, Ensō and VitaShell. Other firmwares will not work.", "You need a PS Vita or a PS TV on firmware three sixty-five, with HENkaku, Enso and VitaShell. Other firmwares will not work."},
+        {"A plugin called VitaControl, so that the Vita agrees to pair with a phone.", NULL},
+        {"Your own MFi identity files. They are not included, and they must not be shared.", NULL},
+        {"And the VitaPlay release: the app, with two plugins inside, and a settings file.", NULL}}},
     {1, "Check the Vita", sc_check, {
-        {"Open the Vita’s settings. In HENkaku Settings, turn on Enable Unsafe Homebrew.", "Open the Vita's settings. In Henkaku settings, turn on, Enable Unsafe Homebrew."},
-        {"Turn Flight Mode off. Turn Wi-Fi and Bluetooth on.", "Turn flight mode off. Turn Wi-Fi, and Bluetooth, on."}}},
+        {"Open the Vita’s settings. In HENkaku Settings, turn on Enable Unsafe Homebrew.", NULL},
+        {"Turn Flight Mode off. Turn Wi-Fi and Bluetooth on.", "Turn flight mode off. Then turn Wi-Fi and Bluetooth on."}}},
     {2, "Copy the files", sc_copy, {
-        {"In VitaShell, press SELECT, then connect the Vita to your computer, over USB or FTP.", "In Vita Shell, press select. Then connect the Vita to your computer, over U S B, or F T P."},
-        {"Copy the app and VitaControl anywhere on the memory card.", "Copy the app, and Vita Control, anywhere on the memory card."},
-        {"The settings file goes in data/VitaPlay. Your two identity files go in the offline-mfi folder inside it.", "The settings file goes in the data, Vita Play, folder. Your two identity files go in the offline M F I folder, inside it."},
-        {"Open the settings file and choose your own Wi-Fi password, with 8 characters or more.", "Open the settings file, and choose your own Wi-Fi password, with 8 characters or more."}}},
+        {"In VitaShell, press SELECT, then connect the Vita to your computer, over USB or FTP.", "In VitaShell, press select, then connect the Vita to your computer, over USB or FTP."},
+        {"Copy the app and VitaControl anywhere on the memory card.", NULL},
+        {"The settings file goes in data/VitaPlay. Your two identity files go in the offline-mfi folder inside it.", "The settings file goes in the VitaPlay folder, inside data. Your two identity files go in the offline MFi folder inside it."},
+        {"Open the settings file and choose your own Wi-Fi password, with 8 characters or more.", "Open the settings file and choose your own Wi-Fi password, with eight characters or more."}}},
     {3, "Install the app", sc_install, {
-        {"Back in VitaShell, highlight VitaPlay.vpk and press Cross. Accept the warning about extended permissions.", "Back in Vita Shell, highlight the Vita Play file, and press cross. Accept the warning about extended permissions."},
-        {"The VitaPlay bubble appears on the home screen. Don’t open it yet.", "The Vita Play bubble appears on the home screen. Don't open it yet."}}},
+        {"Back in VitaShell, highlight VitaPlay.vpk and press Cross. Accept the warning about extended permissions.", "Back in VitaShell, highlight the VitaPlay file and press cross. Accept the warning about extended permissions."},
+        {"The VitaPlay bubble appears on the home screen. Don’t open it yet.", NULL}}},
     {4, "Copy the plugins", sc_plugins, {
-        {"The app brought two plugins. Open its folder, mark them with Square, press Triangle and choose Copy.", "The app brought two plugins. Open its folder, mark them with square, press triangle, and choose copy."},
-        {"Paste them in ur0:tai, the plugin folder in the Vita’s internal memory. Put VitaControl there too.", "Paste them in the tie folder, in the Vita's internal memory. Put Vita Control there too."}}},
+        {"The app brought two plugins. Open its folder, mark them with Square, press Triangle and choose Copy.", NULL},
+        {"Paste them in ur0:tai, the plugin folder in the Vita’s internal memory. Put VitaControl there too.", "Paste them in the tai folder, in the Vita's internal memory. Put VitaControl there too."}}},
     {5, "Turn the plugins on", sc_config, {
-        {"The list of plugins is a file called config.txt. If ux0:tai has one, edit that one. Otherwise, edit the one in ur0:tai.", "The list of plugins is a file called config. If the memory card has one in its tie folder, edit that one. Otherwise, edit the one in the internal memory."},
+        {"The list of plugins is a file called config.txt. If ux0:tai has one, edit that one. Otherwise, edit the one in ur0:tai.", "The list of plugins is a file called config. If the memory card has one in its tai folder, edit that one. Otherwise, edit the one in the internal memory."},
         {"Make a backup copy first.", NULL},
         {"Find the line *KERNEL. Below it, after the lines that are already there, add these three lines. Then save.", "Find the line that says kernel, with a star. Below it, after the lines that are already there, add these three lines. Then save."}}},
     {6, "Restart the Vita", sc_restart, {
         {"Turn the Vita off completely. Sleep mode is not enough.", NULL},
-        {"Turn it on again, and keep your finger off the L button while it starts. Holding L turns every plugin off.", "Turn it on again, and keep your finger off the L button while it starts. Holding L turns every plugin off."}}},
+        {"Turn it on again, and keep your finger off the L button while it starts. Holding L turns every plugin off.", NULL}}},
     {7, "First start", sc_first, {
-        {"Now open VitaPlay. It shows the four steps of a connection, and what to do next.", "Now open Vita Play. It shows the four steps of a connection, and what to do next."},
-        {"It starts by creating its Wi-Fi network. This usually takes about ten seconds.", "It starts by creating its Wi-Fi network. This usually takes about ten seconds."},
-        {"When the first step has a green tick, it is the iPhone’s turn.", "When the first step has a green tick, it is the iPhone's turn."}}},
+        {"Now open VitaPlay. It shows the four steps of a connection, and what to do next.", NULL},
+        {"It starts by creating its Wi-Fi network. This usually takes about ten seconds.", NULL},
+        {"When the first step has a green tick, it is the iPhone’s turn.", NULL}}},
     {8, "Pair the iPhone, only once", sc_pair, {
-        {"On the iPhone, turn Personal Hotspot off. Keep Wi-Fi and Bluetooth on.", "On the iPhone, turn personal hotspot off. Keep Wi-Fi and Bluetooth on."},
-        {"Open Settings, then Bluetooth, and tap PS Vita. Accept the pairing request.", "Open settings, then Bluetooth, and tap PS Vita. Accept the pairing request."},
-        {"Keep the iPhone unlocked. If it asks for a code, type 3939. If it offers CarPlay Ultra, decline.", "Keep the iPhone unlocked. If it asks for a code, type 39, 39. If it offers CarPlay Ultra, decline."},
+        {"On the iPhone, turn Personal Hotspot off. Keep Wi-Fi and Bluetooth on.", NULL},
+        {"Open Settings, then Bluetooth, and tap PS Vita. Accept the pairing request.", NULL},
+        {"Keep the iPhone unlocked. If it asks for a code, type 3939. If it offers CarPlay Ultra, decline.", "Keep the iPhone unlocked. If it asks for a code, type thirty-nine, thirty-nine. If it offers CarPlay Ultra, decline."},
         {"The ticks turn green one after the other, and CarPlay fills the screen.", NULL}}},
     {9, "Get the sound", sc_sound, {
-        {"One thing is missing: the sound. VitaPlay only shows the picture.", "One thing is missing. The sound. Vita Play only shows the picture."},
-        {"Connect the iPhone to a Bluetooth speaker, or to a receiver in the car stereo. Then choose it in Control Center.", "Connect the iPhone to a Bluetooth speaker, or to a receiver in the car stereo. Then choose it in control center."}}},
+        {"One thing is missing: the sound. VitaPlay only shows the picture.", NULL},
+        {"Connect the iPhone to a Bluetooth speaker, or to a receiver in the car stereo. Then choose it in Control Center.", NULL}}},
     {0, "Every day after that", sc_daily, {
-        {"From now on, open VitaPlay and leave the iPhone alone. The Vita calls it by itself.", "From now on, open Vita Play, and leave the iPhone alone. The Vita calls it by itself."}}},
+        {"From now on, open VitaPlay and leave the iPhone alone. The Vita calls it by itself.", NULL}}},
     {0, "If something is stuck", sc_stuck, {
-        {"VitaPlay tells you which step is stuck, why, and how to fix it.", "If something is stuck, Vita Play tells you which step, why, and how to fix it."}}},
+        {"VitaPlay tells you which step is stuck, why, and how to fix it.", "If something is stuck, VitaPlay tells you which step, why, and how to fix it."}}},
     {0, "", sc_end, {
         {"The written guide has all the details, a list of problems, and how to uninstall. Keep your eyes on the road.", NULL}}},
 };
 enum { NS = sizeof scenes / sizeof scenes[0] };
 #define STEPS 9
 #define LEAD .7  /* before the first sentence of a scene */
-#define GAP .45  /* between sentences */
+#define GAP .25  /* between sentences */
 #define TAIL .9  /* after the last one */
 
 static double at[NS][6], len[NS][6], start[NS], lasts[NS], total;
@@ -525,8 +525,8 @@ static void compose(double now) {
     text(c->title, x, 110, BOLD, 50, INK, 1, 0);
     if (c->step) for (int i = 1; i <= STEPS; i++) box(W - 180 - (STEPS + 1 - i) * 34 + 8, 86, 26, 8, 4, i <= c->step ? BLUE : EDGE, 1);
     for (int i = 0; i < 6 && c->lines[i].caption; i++) {
-        double a = ease(t, at[s][i] - .15, .2) * (1 - ease(t, at[s][i] + len[s][i] + .25, .2));
-        if (i == 5 || !c->lines[i + 1].caption) a = ease(t, at[s][i] - .15, .2);
+        double a = ease(t, at[s][i] - .12, .12) * (1 - ease(t, at[s][i] + len[s][i] - .05, .15)); /* gone before the next one */
+        if (i == 5 || !c->lines[i + 1].caption) a = ease(t, at[s][i] - .12, .12);
         if (a <= 0) continue;
         int n = wrapped(c->lines[i].caption, W / 2, 0, 1500, MED, 37, 50, INK, 1, 1, true);
         wrapped(c->lines[i].caption, W / 2, n == 1 ? 1000 : 972, 1500, MED, 37, 50, INK, a, 1, false);
@@ -535,20 +535,12 @@ static void compose(double now) {
     if (fade < 1) { fill(BG, 1 - fade); CGContextFillRect(v, CGRectMake(0, 0, W, H)); }
 }
 
-static void narrate(NSString *dir, NSString *voice) {
-    dispatch_group_t g = dispatch_group_create();
-    dispatch_semaphore_t slots = dispatch_semaphore_create(4);
+/* What the narrator reads: one line per sentence, "scene-sentence <tab> text". See narrate.py. */
+static void lines(void) {
     for (int s = 0; s < NS; s++) for (int i = 0; i < 6 && scenes[s].lines[i].caption; i++) {
-        NSString *f = [dir stringByAppendingFormat:@"/%02d-%d.wav", s, i];
         const line *l = &scenes[s].lines[i];
-        dispatch_semaphore_wait(slots, DISPATCH_TIME_FOREVER);
-        dispatch_group_async(g, dispatch_get_global_queue(0, 0), ^{
-            NSTask *p = [NSTask launchedTaskWithLaunchPath:@"/usr/bin/say" arguments:@[@"-v", voice, @"-r", @"172", @"-o", f, @"--data-format=LEI16@44100", @(l->spoken ? l->spoken : l->caption)]];
-            [p waitUntilExit];
-            dispatch_semaphore_signal(slots);
-        });
+        printf("%02d-%d\t%s\n", s, i, l->spoken ? l->spoken : l->caption);
     }
-    dispatch_group_wait(g, DISPATCH_TIME_FOREVER);
 }
 
 /* Lengths, then one sound track with every sentence in its place. */
@@ -603,12 +595,13 @@ static void poster(void) {
     text(d, W / 2, 1000, MED, 38, SOFT, 1, 1);
 }
 
-/* make_video <work folder> <out.mp4> <out.srt> [voice]     or     make_video <work folder> frames <folder> [voice] */
+/* make_video <work folder> <out.mp4> <out.srt>   or   make_video <work folder> frames <folder>   or   make_video <work folder> lines */
 int main(int argc, char **argv) {
     @autoreleasepool {
+        if (argc == 3 && !strcmp(argv[2], "lines")) { lines(); return 0; }
         if (argc < 4) return 2;
         bool stills = !strcmp(argv[2], "frames");
-        NSString *dir = @(argv[1]), *voice = argc > 4 ? @(argv[4]) : @"Samantha";
+        NSString *dir = @(argv[1]);
         if (toile_debut()) return 3;
         CGColorSpaceRef cs = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
         CGContextRelease(ctx); /* the app's screens, larger */
@@ -616,7 +609,6 @@ int main(int argc, char **argv) {
         CGContextScaleCTM(ctx, SCALE, SCALE);
         CGImageSourceRef is = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:@"../../vitaplay/sce_sys/icon0.png"], NULL);
         icon = CGImageSourceCreateImageAtIndex(is, 0, NULL);
-        if (!stills || ![[NSFileManager defaultManager] fileExistsAtPath:[dir stringByAppendingString:@"/00-0.wav"]]) narrate(dir, voice);
         NSMutableData *pcm = track(dir);
         printf("%d scenes, %.1f s\n", NS, total);
         CGBitmapInfo bi = (CGBitmapInfo)((uint32_t)kCGImageAlphaPremultipliedFirst | (uint32_t)kCGBitmapByteOrder32Little);
