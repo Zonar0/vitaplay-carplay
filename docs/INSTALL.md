@@ -202,6 +202,10 @@ Start by reading the screen: VitaPlay names the step that is stuck and tells you
 | My apps disappeared after a restart | You probably held L. Turn the Vita off and on again without touching it. Don't format anything. |
 | The plugin list is broken and the Vita misbehaves | Start the Vita while holding **L**: no plugin loads. Put your backup of `config.txt` back, then restart. |
 
+**SELECT** opens the details: what is loaded, and what happened, with the time.
+
+![Details and history](images/6-details.png)
+
 If you open an issue, describe what the screen says and join these files from `ux0:data/VitaPlay/`:
 `log.txt`, `softap.log` and `l2capprobe.log`. **They contain your iPhone's Bluetooth address**: replace it
 before posting. Never post anything from `offline-mfi/`.
