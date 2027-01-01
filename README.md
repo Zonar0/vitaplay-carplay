@@ -36,7 +36,6 @@ The full list, with the reasons, is in [CHANGES.md](CHANGES.md).
 | Vita as Wi-Fi access point (WPA2), no router | Yes |
 | Automatic Bluetooth reconnection | Yes |
 | **Sound through the Vita** | **No.** Send it from the iPhone to a Bluetooth speaker or to the car stereo ([how](docs/INSTALL.md#step-9-get-the-sound)) |
-| CarPlay Ultra, wired CarPlay | No |
 
 **How much it was tested.** On one console, a PS Vita 1000 on firmware 3.65, with one iPhone. That console runs
 the same source code with French screens. The English app is checked on a computer, **but has not been run on a
