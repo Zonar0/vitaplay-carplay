@@ -1,4 +1,3 @@
-#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,10 +17,15 @@
 #include "btboot.h"
 #include "common.h"
 #include "crypto.h"
+#include "diag.h"
+#include "ecran.h"
 #include "identity.h"
+#include "journaux.h"
+#include "langue.h"
 #include "mdns.h"
 #include "mfi.h"
 #include "session.h"
+#include "toile.h"
 #include "video.h"
 #include "wifi_setup.h"
 
@@ -32,14 +36,8 @@ int _newlib_heap_size_user = 128 * 1024 * 1024;
 #define TOUCH_PANEL_W 1920
 #define TOUCH_PANEL_H 1088
 
-#define COLOR_BG RGBA8(0x12, 0x12, 0x16, 0xff)
-#define COLOR_TEXT RGBA8(0xf0, 0xf0, 0xf0, 0xff)
-#define COLOR_DIM RGBA8(0x90, 0x90, 0x98, 0xff)
-#define COLOR_OK RGBA8(0x5c, 0xd6, 0x7a, 0xff)
-#define COLOR_WARN RGBA8(0xff, 0xb3, 0x47, 0xff)
-#define COLOR_PANEL RGBA8(0x00, 0x00, 0x00, 0xc0)
+#define COLOR_BG COULEUR(0x0a, 0x0b, 0x0f, 0xff)
 
-static vita2d_pgf *font;
 static char net_memory[1024 * 1024];
 
 static void parse_relay(vp_config *c, const char *value) {
@@ -127,61 +125,80 @@ static void fill_ssid(void) {
         snprintf(g_config.wifi_ssid, sizeof(g_config.wifi_ssid), "%s", info.ssid);
 }
 
-static void draw_text(int x, int y, unsigned color, const char *fmt, ...) __attribute__((format(printf, 4, 5)));
-static void draw_text(int x, int y, unsigned color, const char *fmt, ...) {
-    char text[256];
-    va_list args;
-    va_start(args, fmt);
-    vsnprintf(text, sizeof(text), fmt, args);
-    va_end(args);
-    vita2d_pgf_draw_text(font, x, y, color, 1.0f, text);
+void diag_heure(char out[9]) {
+    SceDateTime t;
+    if (sceRtcGetCurrentClockLocalTime(&t) < 0) memset(&t, 0, sizeof(t));
+    snprintf(out, 9, "%02u:%02u:%02u", t.hour % 24u, t.minute % 60u, t.second % 60u);
 }
 
-static const char *state_text(session_state state) {
-    switch (state) {
-    case SESSION_IDLE: return "Waiting for iPhone";
-    case SESSION_CONNECTED: return "iPhone connected, pairing";
-    case SESSION_VERIFIED: return "Paired, waiting for video";
-    case SESSION_STREAMING: return "Streaming";
+static uint64_t ms_app(void) { return now_us() / 1000; }
+
+/* Pages: 0 is the home screen (or the CarPlay picture), then SELECT goes round the others. */
+enum { PAGE_ACCUEIL, PAGE_COMMANDES, PAGE_DETAILS, PAGE_JOURNAL, NB_PAGES };
+
+static int next_page(int page, bool streaming) {
+    page = (page + 1) % NB_PAGES;
+    return page == PAGE_COMMANDES && !streaming ? PAGE_DETAILS : page; /* controls only matter in CarPlay */
+}
+
+static void draw_page(int page, bool streaming) {
+    ecran_contexte c = {.ms = ms_app(), .station = !g_config.ap_mode, .par_dessus = streaming};
+    diag_heure(c.heure);
+    c.batterie = scePowerGetBatteryLifePercent();
+    if (c.batterie > 100) c.batterie = -1;
+    switch (page) {
+    case PAGE_COMMANDES: ecran_commandes(&c); break;
+    case PAGE_DETAILS: {
+        diag_fait f[9];
+        diag_evenement e[13];
+        int nb_f = diag_faits(f, 9, c.ms), nb_e = diag_evenements(e, 13);
+        ecran_details(&c, f, nb_f, e, nb_e);
+        break;
     }
-    return "";
+    case PAGE_JOURNAL: {
+        char lines[18][96];
+        ecran_journal(&c, lines, log_snapshot(lines, 18));
+        break;
+    }
+    default: {
+        diag_vue v;
+        diag_evaluer(c.ms, &v);
+        ecran_accueil(&c, &v);
+    }
+    }
 }
 
-static void draw_status(session_state state, bool overlay) {
-    if (overlay) vita2d_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, COLOR_PANEL);
-    int y = 40;
-    draw_text(30, y, COLOR_TEXT, "VitaPlay - CarPlay receiver (wireless, experimental)");
-    y += 40;
-    draw_text(30, y, state == SESSION_IDLE ? COLOR_DIM : COLOR_OK, "Status: %s", state_text(state));
-    y += 28;
-    draw_text(30, y, COLOR_TEXT, "Vita IP: %s   AirPlay port: %d", g_config.ip, AIRPLAY_PORT);
-    y += 28;
-    draw_text(30, y, COLOR_TEXT, "Device ID: %s   BT ID: %s", g_config.device_id, g_config.bt_mac);
-    y += 28;
-    draw_text(30, y, mfi_ready() ? COLOR_OK : COLOR_WARN, "%s", mfi_status());
-    y += 28;
-    draw_text(30, y, g_config.wifi_pass[0] ? COLOR_OK : COLOR_WARN,
-              "Wi-Fi: %s   Password: %s", g_config.wifi_ssid[0] ? g_config.wifi_ssid : "(auto-detect)",
-              g_config.wifi_pass[0] ? "set" : "NOT SET");
-    y += 28;
-    if (state == SESSION_IDLE)
-        draw_text(30, y, COLOR_DIM, "Square: set Wi-Fi network    Triangle: set Wi-Fi password");
-    else
-        draw_text(30, y, COLOR_DIM, "Set Wi-Fi from the home screen (before connecting)");
-    y += 28;
-    draw_text(30, y, COLOR_DIM, "Paired phones: %d   AirPlay code: 3939   Details: %s/bootstrap.txt",
-              pairings_count(), APP_DIR);
-    y += 28;
-    draw_text(30, y, COLOR_DIM, "SELECT: toggle this panel   START+SELECT: quit");
-    y += 28;
-    draw_text(30, y, COLOR_DIM, "X/O/Triangle: select/back/home   Square: play/pause (in a call: answer/end)   START: Siri");
-    y += 28;
-    draw_text(30, y, COLOR_DIM, "D-pad: <- -> track, up/down night/day   Right stick: knob wheel   Left stick: knob nudge");
+/* The access point takes up to 70 s to come up: done aside, so that the screen stays alive. */
+static volatile int ap_state; /* 0 idle, 1 working, 2 up, -1 failed */
 
-    char lines[10][96];
-    int count = log_snapshot(lines, 10);
-    y = SCREEN_H - 20 - (count - 1) * 22;
-    for (int i = 0; i < count; i++, y += 22) draw_text(30, y, COLOR_DIM, "%s", lines[i]);
+static void *ap_thread(void *arg) {
+    ap_state = apmode_start(arg != NULL) == 0 ? 2 : -1;
+    if (ap_state == 2)
+        vp_log("AP mode up: wlan0 %s, SSID %s, DHCP server running", g_config.ip, g_config.wifi_ssid);
+    else
+        vp_log("AP mode failed");
+    return NULL;
+}
+
+static void start_ap(bool force) {
+    if (ap_state == 1) return;
+    ap_state = 1;
+    if (spawn_thread(ap_thread, force ? (void *)1 : NULL) != 0) {
+        vp_log("could not start the AP thread");
+        ap_state = -1;
+        diag_reseau_echec(ECHEC_INTERFACE, ms_app());
+    }
+}
+
+/* What needs the network: started once, as soon as it is there. */
+static void start_services(void) {
+    if (video_init(g_config.width, g_config.height) != 0) vp_log("video decoder unavailable");
+    write_bootstrap_file();
+    mdns_start();
+    session_server_start();
+    /* On-device Bluetooth iAP2 bootstrap: replaces the Mac bridge. Needs the kernel plugin loaded
+     * at boot (see README); it waits quietly for the iPhone otherwise. */
+    btboot_start();
 }
 
 typedef struct {
@@ -236,29 +253,6 @@ static bool clock_says_night(void) {
     return now.hour >= 19 || now.hour < 7;
 }
 
-static bool frame_wait(const char *message) {
-    SceCtrlData pad;
-    sceCtrlPeekBufferPositive(0, &pad, 1);
-    vita2d_start_drawing();
-    vita2d_clear_screen();
-    draw_text(30, 40, COLOR_TEXT, "VitaPlay");
-    draw_text(30, 90, COLOR_WARN, "%s", message);
-    draw_text(30, 130, COLOR_DIM, "START: quit");
-    vita2d_end_drawing();
-    vita2d_swap_buffers();
-    return !(pad.buttons & SCE_CTRL_START);
-}
-
-/* One-shot status frame for the blocking bring-up steps (no input). */
-static void show_message(const char *message) {
-    vita2d_start_drawing();
-    vita2d_clear_screen();
-    draw_text(30, 40, COLOR_TEXT, "VitaPlay");
-    draw_text(30, 90, COLOR_WARN, "%s", message);
-    vita2d_end_drawing();
-    vita2d_swap_buffers();
-}
-
 int main(void) {
     scePowerSetArmClockFrequency(444);
     scePowerSetBusClockFrequency(222);
@@ -272,7 +266,7 @@ int main(void) {
 
     vita2d_init();
     vita2d_set_clear_color(COLOR_BG);
-    font = vita2d_load_default_pgf();
+    if (toile_debut() != 0) vp_log("no font available");
     sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG); /* both sticks drive the knob */
     sceTouchSetSamplingState(SCE_TOUCH_PORT_FRONT, SCE_TOUCH_SAMPLING_STATE_START);
 
@@ -283,40 +277,19 @@ int main(void) {
     mfi_load();
     load_config();
 
+    diag_debut(g_config.ap_mode != 0, mfi_ready(), ms_app());
+    /* A first picture at once: reading the plugins' logs can take a moment. */
+    vita2d_start_drawing();
+    vita2d_clear_screen();
+    draw_page(PAGE_ACCUEIL, false);
+    vita2d_end_drawing();
+    vita2d_swap_buffers();
+    journaux_debut();
     net_init(g_config.ap_mode != 0);
-    bool ap_failed = false;
-    if (g_config.ap_mode) {
-        show_message("Starting AP mode (VitaPlay-CP)...");
-        if (apmode_start() == 0) {
-            vp_log("AP mode up: wlan0 %s, SSID %s, DHCP server running", g_config.ip,
-                   g_config.wifi_ssid);
-        } else {
-            g_config.ap_mode = 0;
-            ap_failed = true;
-            vp_log("AP mode failed; falling back to Wi-Fi station");
-            show_message("AP mode failed - see log.txt/softap.log");
-        }
-    }
-    if (!g_config.ap_mode) {
-        while (!get_ip(g_config.ip)) {
-            if (!frame_wait(ap_failed
-                                ? "AP failed; waiting for Wi-Fi. Connect the Vita to a network."
-                                : "Waiting for Wi-Fi. Connect the Vita to the same network as the iPhone."))
-                goto quit;
-        }
-        vp_log("Wi-Fi up, IP %s", g_config.ip);
-        fill_ssid();
-    }
+    if (g_config.ap_mode) start_ap(false);
 
-    if (video_init(g_config.width, g_config.height) != 0) vp_log("video decoder unavailable");
-    write_bootstrap_file();
-    mdns_start();
-    session_server_start();
-    /* On-device Bluetooth iAP2 bootstrap: replaces the Mac bridge. Needs the kernel plugin loaded
-     * at boot (see README); it waits quietly for the iPhone otherwise. */
-    btboot_start();
-
-    bool overlay = false;
+    bool services = false, was_streaming = false;
+    int page = PAGE_ACCUEIL;
     uint32_t last_buttons = 0;
     touch_frame last_touch = {0};
     knob_state last_knob = {0};
@@ -336,7 +309,6 @@ int main(void) {
         uint32_t last_buttons_before = last_buttons;
         last_buttons = pad.buttons;
         uint32_t released = last_buttons_before & ~pad.buttons;
-        if (pressed & SCE_CTRL_SELECT) overlay = !overlay;
         if (pressed & SCE_CTRL_START) start_alone = !(pad.buttons & SCE_CTRL_SELECT);
         if (pad.buttons & SCE_CTRL_SELECT) start_alone = false;
 
@@ -347,7 +319,22 @@ int main(void) {
             session_set_night_mode(night_override >= 0 ? night_override == 1 : clock_says_night());
         }
 
-        session_state state = session_current_state();
+        if (!services && (g_config.ap_mode ? ap_state == 2 : get_ip(g_config.ip))) {
+            if (!g_config.ap_mode) {
+                vp_log("Wi-Fi up, IP %s", g_config.ip);
+                fill_ssid();
+                diag_reseau_pret(false, ms_app());
+            }
+            start_services();
+            services = true;
+        }
+
+        session_state state = services ? session_current_state() : SESSION_IDLE;
+        diag_session(state, ms_app());
+        bool streaming = state == SESSION_STREAMING && video_front() != NULL;
+        if (streaming != was_streaming) page = PAGE_ACCUEIL; /* the picture, or why it went away */
+        was_streaming = streaming;
+        if (pressed & SCE_CTRL_SELECT) page = next_page(page, streaming);
         if (state == SESSION_STREAMING) {
             if (pressed & SCE_CTRL_SQUARE) {
                 if (session_call_active()) session_send_telephony(TELEPHONY_HOOK_SWITCH);
@@ -385,38 +372,53 @@ int main(void) {
                 last_knob = knob;
             }
         } else {
-            /* Not streaming: the face buttons set up Wi-Fi via the on-screen keyboard. */
-            if (pressed & SCE_CTRL_SQUARE) {
+            /* Not streaming: Wi-Fi settings via the on-screen keyboard, or a fresh access point. */
+            bool ask_name = !g_config.ap_mode && page == PAGE_ACCUEIL && (pressed & SCE_CTRL_SQUARE);
+            bool ask_pass = g_config.ap_mode ? page == PAGE_DETAILS && (pressed & SCE_CTRL_SQUARE)
+                                             : page == PAGE_ACCUEIL && (pressed & SCE_CTRL_TRIANGLE);
+            if (ask_name) {
                 char ssid[33];
-                if (wifi_prompt("Wi-Fi network name (SSID)", g_config.wifi_ssid, ssid, sizeof(ssid), false)) {
+                if (wifi_prompt(TR("Nom du réseau Wi-Fi", "Wi-Fi network name"), g_config.wifi_ssid, ssid, sizeof(ssid), false)) {
                     snprintf(g_config.wifi_ssid, sizeof(g_config.wifi_ssid), "%s", ssid);
                     wifi_save_config();
                 }
                 last_buttons = 0; /* the dialog consumed input; avoid a stale repeat */
-            } else if (pressed & SCE_CTRL_TRIANGLE) {
+            } else if (ask_pass) {
                 char pass[64];
-                if (wifi_prompt("Wi-Fi password", g_config.wifi_pass, pass, sizeof(pass), true)) {
-                    snprintf(g_config.wifi_pass, sizeof(g_config.wifi_pass), "%s", pass);
-                    wifi_save_config();
+                if (wifi_prompt(g_config.ap_mode ? TR("Nouveau mot de passe (8 caractères minimum), au prochain lancement",
+                    "New password (at least 8 characters), used from the next launch")
+                                                 : TR("Mot de passe du Wi-Fi", "Wi-Fi password"),
+                                g_config.wifi_pass, pass, sizeof(pass), true)) {
+                    /* The running access point keeps its password until the next launch; WPA2
+                     * needs at least 8 characters. */
+                    char current[64];
+                    snprintf(current, sizeof(current), "%s", g_config.wifi_pass);
+                    if (!g_config.ap_mode || strlen(pass) >= 8) {
+                        snprintf(g_config.wifi_pass, sizeof(g_config.wifi_pass), "%s", pass);
+                        wifi_save_config();
+                        if (g_config.ap_mode)
+                            snprintf(g_config.wifi_pass, sizeof(g_config.wifi_pass), "%s", current);
+                    }
                 }
                 last_buttons = 0;
+            } else if (g_config.ap_mode && page == PAGE_ACCUEIL && (pressed & SCE_CTRL_TRIANGLE)) {
+                diag_vue v;
+                diag_evaluer(ms_app(), &v);
+                if (v.recreer_possible) start_ap(true);
             }
         }
 
         vita2d_start_drawing();
         vita2d_clear_screen();
-        vita2d_texture *frame = video_front();
-        if (state == SESSION_STREAMING && frame) {
-            vita2d_draw_texture(frame, 0, 0);
-            if (overlay) draw_status(state, true);
-        } else {
-            draw_status(state, false);
-        }
+        vita2d_texture *frame = streaming ? video_front() : NULL;
+        if (frame) vita2d_draw_texture(frame, 0, 0);
+        if (!frame || page != PAGE_ACCUEIL) draw_page(page, streaming);
         vita2d_end_drawing();
         vita2d_swap_buffers();
     }
 
-quit:
+    if (ap_state == 1) apmode_cancel();
+    btboot_stop();
     video_shutdown();
     vita2d_fini();
     sceKernelExitProcess(0);

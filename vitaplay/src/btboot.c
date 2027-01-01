@@ -12,17 +12,22 @@
 
 #include <psp2/kernel/threadmgr.h>
 
+#include "bt_reco.h"
 #include "common.h"
+#include "diag.h"
 #include "iap2_ident.h"
 #include "identity.h"
 #include "mfi.h"
 #include "iap2_link.h"
+#include "session.h"
 
 /* VitaPlayBt pipe syscalls exported by the kernel plugin (linked via its weak stub, so these
  * degrade to safe no-ops when the plugin is not resident). */
 extern int vpbt_status(void);
 extern int vpbt_read(void *buf, int max);
 extern int vpbt_write(const void *buf, int len);
+/* In a library of its own: an older plugin lacks it, and the weak stub then answers -1. */
+extern int vpbt_keep(int what);
 
 static int64_t now_ms(void) { return (int64_t)(now_us() / 1000); }
 
@@ -173,7 +178,9 @@ static void *btboot_thread(void *arg) {
     iap2_link_state last_state = IAP2_LINK_IDLE;
     int ident_sent = 0;
     int logged_wait = 0;
-    int64_t last_hb = 0;
+    int64_t last_hb = 0, last_keep = 0;
+    bt_suivi suivi = {0};
+    int last_reco = 0;
 
     for (;;) {
         /* Heartbeat: its absence in log.txt after some timestamp is how we tell a hung or
@@ -232,10 +239,26 @@ static void *btboot_thread(void *arg) {
                 last_state = s;
             }
         }
+        /* Keep the iPhone connected, except during a CarPlay session: it lives on Wi-Fi by then. */
+        int64_t keep_now = now_ms();
+        if (keep_now - last_keep >= 500) {
+            last_keep = keep_now;
+            iap2_link_state ks = link ? iap2_link_get_state(link) : IAP2_LINK_IDLE;
+            int what = bt_demande(&suivi, up == 1, ks == IAP2_LINK_NORMAL ? 1 : ks == IAP2_LINK_DEAD ? -1 : 0,
+                                  session_current_state() != SESSION_IDLE, keep_now);
+            int reco = vpbt_keep(what);
+            if (what == BT_RELANCER) vp_log("bt: the iPhone is silent, hanging up to call it again (%d)", reco);
+            if (reco != last_reco) vp_log("bt: keep -> 0x%x", (unsigned)reco);
+            last_reco = reco;
+            diag_reco(reco, what == BT_RELANCER, (uint64_t)keep_now);
+        }
+        diag_liaison(up == 1 ? 1 : 0, link ? (int)iap2_link_get_state(link) : -1, (uint64_t)now_ms());
         sceKernelDelayThread(5000); /* 5 ms: responsive without busy-spinning */
     }
     return NULL;
 }
+
+void btboot_stop(void) { vpbt_keep(BT_FERMER); }
 
 void btboot_start(void) {
     if (spawn_thread(btboot_thread, NULL) != 0)

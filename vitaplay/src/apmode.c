@@ -14,6 +14,7 @@
  */
 #include "common.h"
 #include "apmode.h"
+#include "diag.h"
 
 #include <arpa/inet.h>
 #include <errno.h>
@@ -346,12 +347,74 @@ static void load_ap_plugin(void) {
     vp_log("AP: could not load the plugin; using a boot-loaded instance if present");
 }
 
-int apmode_start(void) {
+static uint64_t ms_app(void) { return now_us() / 1000; }
+
+static void read_first_line(const char *path, char *out, int cap) {
+    out[0] = 0;
+    FILE *f = fopen(path, "r");
+    if (!f) return;
+    if (!fgets(out, cap, f)) out[0] = 0;
+    out[strcspn(out, "\r\n")] = 0;
+    fclose(f);
+}
+
+void apmode_cancel(void) { sceIoRemove(TRIGGER); }
+
+/* Everything after the AP is beaconing: address wlan0, start the DHCP server and the reachability
+ * probe (once), and describe the network for the handoff. sec is what the plugin configured. */
+static int finish_start(int sec) {
+    static bool services;
+    if (configure_wlan0() != 0) {
+        vp_log("AP: wlan0 configuration failed");
+        diag_reseau_echec(ECHEC_INTERFACE, ms_app());
+        return -1;
+    }
+    /* The handoff must describe the AP exactly as the plugin raised it. Without sec= (older
+     * plugin) assume the passphrase won. */
+    snprintf(g_config.wifi_ssid, sizeof(g_config.wifi_ssid), "%s", AP_SSID);
+    if (sec == 0) {
+        g_config.wifi_security = 0;
+        g_config.wifi_pass[0] = 0;
+    } else {
+        g_config.wifi_security = g_config.wifi_pass[0] ? 2 : 0; /* WPA2 or open */
+    }
+    g_config.wifi_channel = AP_CHANNEL;
+    snprintf(g_config.ip, sizeof(g_config.ip), "%s", AP_IP);
+    if (services) return 0;
+    tx_probe();
+    spawn_thread(ping_thread, NULL); /* periodic reachability probe of the phone */
+    if (spawn_thread(dhcp_thread, NULL) != 0) {
+        vp_log("AP: could not start the DHCP server");
+        diag_reseau_echec(ECHEC_INTERFACE, ms_app());
+        return -1;
+    }
+    services = true;
+    return 0;
+}
+
+int apmode_start(bool force) {
     /* Security for the AP: WPA2 with the configured passphrase (or a default), unless
      * config.txt sets wifi_security=0. The plugin reads it from ap_pass.txt, so it must be on
      * disk before the trigger; the 0x5703/0x4301 handoff later describes the same network. */
     if (!g_config.wifi_pass[0] && g_config.wifi_security != 0)
         snprintf(g_config.wifi_pass, sizeof(g_config.wifi_pass), "%s", AP_PASS_DEFAULT);
+
+    /* The plugin keeps the AP beaconing after the app closes. Reuse it when its log says it is
+     * still up and the passphrase has not changed: stopping and raising it again is what wedged
+     * the Wi-Fi chip on the third launch (softap.log of 2027-01-01). */
+    char previous[64], answer[64];
+    int old_cfg = -1, old_start = -1, old_sec = -1;
+    read_first_line(PASSFILE, previous, sizeof(previous));
+    read_first_line(READY, answer, sizeof(answer));
+    sscanf(answer, "config=%d start=%d sec=%d", &old_cfg, &old_start, &old_sec);
+    if (!force && diag_reseau_encore_actif() && old_cfg == 0 && old_start == 0 &&
+        strcmp(previous, g_config.wifi_pass) == 0) {
+        vp_log("AP: still up from the previous launch (%s); reusing it", answer);
+        if (finish_start(old_sec) != 0) return -1;
+        diag_reseau_pret(true, ms_app());
+        return 0;
+    }
+    diag_reseau_demande(ms_app());
     if (g_config.wifi_pass[0]) {
         FILE *pf = fopen(PASSFILE, "w");
         if (pf) { fputs(g_config.wifi_pass, pf); fclose(pf); }
@@ -364,7 +427,11 @@ int apmode_start(void) {
     load_ap_plugin();
     sceIoRemove(READY);
     FILE *f = fopen(TRIGGER, "w");
-    if (!f) { vp_log("AP: cannot write %s", TRIGGER); return -1; }
+    if (!f) {
+        vp_log("AP: cannot write %s", TRIGGER);
+        diag_reseau_echec(ECHEC_REFUSE, ms_app());
+        return -1;
+    }
     fprintf(f, "go %llu\n", (unsigned long long)now_us());
     fclose(f);
 
@@ -376,6 +443,8 @@ int apmode_start(void) {
         memset(&st, 0, sizeof(st));
         ready = sceIoGetstat(READY, &st) >= 0;
         if (!ready) sceKernelDelayThread(250000);
+        /* A full command queue never drains without a reboot: no need to wait the 70 s out. */
+        if (!ready && i > 60 && diag_puce_muette()) break;
     }
     if (!ready) {
         sceIoRemove(TRIGGER); /* the plugin must not raise the AP after we gave up */
@@ -384,6 +453,7 @@ int apmode_start(void) {
         bool plugin_ran = sceIoGetstat(APP_DIR "/softap.log", &st) >= 0;
         vp_log(plugin_ran ? "AP: plugin loaded but no answer in time; see softap.log"
                           : "AP: plugin did not answer (is vitauap.skprx loaded?)");
+        diag_reseau_echec(ECHEC_PAS_DE_REPONSE, ms_app());
         return -1;
     }
     char line[64] = "";
@@ -396,31 +466,11 @@ int apmode_start(void) {
     sscanf(line, "config=%d start=%d sec=%d", &cfg, &start, &sec);
     if (cfg != 0 || start != 0) {
         vp_log("AP: bring-up failed (config=%d start=%d)", cfg, start);
+        diag_reseau_echec(ECHEC_REFUSE, ms_app());
         return -1;
     }
 
-    if (configure_wlan0() != 0) {
-        vp_log("AP: wlan0 configuration failed");
-        return -1;
-    }
-    tx_probe();
-    spawn_thread(ping_thread, NULL); /* periodic reachability probe of the phone */
-
-    /* The handoff must describe the AP exactly as the plugin raised it. sec= is what the
-     * plugin actually configured; without it (older plugin) assume the passphrase won. */
-    snprintf(g_config.wifi_ssid, sizeof(g_config.wifi_ssid), "%s", AP_SSID);
-    if (sec == 0) {
-        g_config.wifi_security = 0;
-        g_config.wifi_pass[0] = 0;
-    } else {
-        g_config.wifi_security = g_config.wifi_pass[0] ? 2 : 0; /* WPA2 or open */
-    }
-    g_config.wifi_channel = AP_CHANNEL;
-    snprintf(g_config.ip, sizeof(g_config.ip), "%s", AP_IP);
-
-    if (spawn_thread(dhcp_thread, NULL) != 0) {
-        vp_log("AP: could not start the DHCP server");
-        return -1;
-    }
+    if (finish_start(sec) != 0) return -1;
+    diag_reseau_pret(false, ms_app());
     return 0;
 }

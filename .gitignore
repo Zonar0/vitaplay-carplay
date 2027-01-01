@@ -6,7 +6,7 @@
 # Kernel plugin build outputs (rebuilt from source)
 **/stubs/
 *.skprx
-# The app VPK lives in vitaplay/ only as a build output; the shipped copy is /VitaPlay.vpk
+# The app VPK is a build output; ready-made ones are on the Releases page
 vitaplay/*.vpk
 # Secrets — the MFi identity must NEVER be committed
 **/offline-mfi/
@@ -29,6 +29,8 @@ log.txt
 # Dumped system firmware segments (proprietary, not distributable)
 scewlanbt_seg*.bin
 
-# ship the standalone kernel plugins at the repo root (same files that are bundled in the VPK)
-!/vitaplaybt.skprx
-!/vitauap.skprx
+# Sony's fonts, copied from a console for the tests
+*.pvf
+
+# The address of a phone that connected
+bt_phone.txt

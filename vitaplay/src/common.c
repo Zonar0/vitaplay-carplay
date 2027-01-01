@@ -1,4 +1,5 @@
 #include "common.h"
+#include "diag.h"
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -81,6 +82,7 @@ void vp_log(const char *fmt, ...) {
         fflush(log_file);
     }
     pthread_mutex_unlock(&log_lock);
+    diag_ligne_app(line, now_us() / 1000);
 }
 
 int log_snapshot(char lines[][96], int max) {

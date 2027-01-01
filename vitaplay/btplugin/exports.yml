@@ -13,3 +13,7 @@ vitaplaybt:
         - vpbt_status
         - vpbt_read
         - vpbt_write
+    VitaPlayBtKeep:
+      syscall: true
+      functions:
+        - vpbt_keep

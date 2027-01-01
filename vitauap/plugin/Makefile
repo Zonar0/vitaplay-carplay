@@ -8,7 +8,7 @@ CFLAGS := -std=gnu11 -O2 -Wall -Wextra -Wno-unused-parameter -nostdlib -fno-buil
 LIBS   := -lSceIofilemgrForDriver_stub -lSceSysclibForDriver_stub -lSceThreadmgrForDriver_stub \
 	-ltaihenForKernel_stub -lSceModulemgrForKernel_363_stub
 
-all: softap.skprx
+all: vitauap.skprx
 
 build:
 	mkdir -p build
@@ -22,7 +22,15 @@ build/softap.velf: build/softap.elf exports.yml
 softap.skprx: build/softap.velf
 	$(VITASDK)/bin/vita-make-fself -c $< $@
 
+# The fixed plugin: what the app ships and loads. See patch/fix.s for what changes and why.
+build/fix.bin: patch/fix.s | build
+	$(PREFIX)-as -mthumb -march=armv7-a $< -o build/fix.o
+	$(PREFIX)-objcopy -O binary -j .text build/fix.o $@
+
+vitauap.skprx: softap.skprx build/fix.bin patch/apply_fix.py
+	python3 patch/apply_fix.py softap.skprx build/fix.bin $@
+
 clean:
-	rm -rf build softap.skprx
+	rm -rf build softap.skprx vitauap.skprx
 
 .PHONY: all clean

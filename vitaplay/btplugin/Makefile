@@ -19,7 +19,7 @@ all: vitaplaybt.skprx $(USERSTUB)
 build:
 	mkdir -p build
 
-build/vitaplaybt.elf: vitaplaybt.c | build
+build/vitaplaybt.elf: vitaplaybt.c reco.h | build
 	$(CC) $(CFLAGS) -Wl,-q $< $(LIBS) -o $@
 
 build/vitaplaybt.velf: build/vitaplaybt.elf exports.yml

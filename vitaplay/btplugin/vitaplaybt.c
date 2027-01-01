@@ -121,6 +121,7 @@ static volatile int g_msc_rsp_sent;    /* one-shot: our MSC response to the iPho
  * frame payloads are concatenated into g_rx and TX bytes are chopped into UIH frames (iap2c
  * re-frames on its side, so RFCOMM boundaries need not match iAP2 packet boundaries). */
 static volatile int g_pipe_up;         /* iAP2 DLC is open + MSC done: byte pipe is usable */
+static unsigned g_link0, g_link1;      /* address of the phone the pipe belongs to */
 static volatile int g_tx_credits;      /* RFCOMM credits the iPhone granted us (frames we may send) */
 static volatile int g_rx_consumed;     /* iPhone frames received since our last credit grant */
 
@@ -294,6 +295,12 @@ static void drain(void) {
                 if (scid == OUR_SCID && res == 0) g_cfg_rsp_ok = 1;     /* our RFCOMM config accepted */
                 if (scid == SDP_SCID && res == 0) g_sdp_cfg_rsp_ok = 1;  /* our SDP config accepted */
             } else {
+                /* Our RFCOMM channel is closed (our cid is the first word of a request, the second
+                 * of a response): the pipe is gone, the next connection must open a new one. */
+                if ((code == 0x06 || code == 0x07) && n >= 16) {
+                    const uint8_t *c = &e->data[code == 0x06 ? 12 : 14];
+                    if ((c[0] | (c[1] << 8)) == OUR_SCID) g_pipe_up = 0;
+                }
                 log_line("L2CAP-IN sig=%s(0x%02x) id=%u : %s", code_name(code), code, id, hex);
             }
         } else if (cid == OUR_SCID && n >= 10) {
@@ -363,9 +370,9 @@ static void drain(void) {
     }
 }
 
-static volatile int g_inq_rc = -12345; /* last ksceBtSetInquiryScan(1) result, logged on change */
+#include "reco.h"
 
-static void pairing_assist(void);
+static volatile int g_inq_rc = -12345; /* last ksceBtSetInquiryScan(1) result, logged on change */
 
 static int worker(SceSize args, void *argp) {
     unsigned last_dropped = 0;
@@ -373,7 +380,6 @@ static int worker(SceSize args, void *argp) {
     int tick = 0;
     while (!g_exiting) {
         drain();
-        pairing_assist();
         if (g_dropped != last_dropped) {
             log_line("(ring overflow: %u PDUs dropped)", g_dropped);
             last_dropped = g_dropped;
@@ -387,7 +393,7 @@ static int worker(SceSize args, void *argp) {
          * iPhone then stops seeing the Vita in its Bluetooth search. Log only when it changes. */
         if (++tick >= 50) {
             tick = 0;
-            if (ksceBtGetConfiguration() & 0x8) {
+            if ((ksceBtGetConfiguration() & 0x8) && g_rc != RC_CONNECTING && g_rc != RC_SEARCH) {
                 int rc = ksceBtSetInquiryScan(1);
                 if (rc != g_inq_rc) {
                     log_line("inquiry scan re-assert: rc=0x%x%s", (unsigned)rc,
@@ -402,47 +408,8 @@ static int worker(SceSize args, void *argp) {
     return 0;
 }
 
-/* Pairing assist: an iPhone-initiated pairing asks the accessory to confirm a numeric-comparison
- * code (or to supply a PIN). SceBt delivers that request to this callback, not the event queue, so
- * we record it here and answer from the worker thread (never inside the callback itself: SceBt's
- * context may hold its lock). Replying when nothing is pending just returns an error code, so
- * probing after each callback/event is harmless. */
-static volatile int g_cb_args[4];
-static volatile unsigned g_cb_hits;
-static volatile unsigned g_ev_hits; /* events carrying a device MAC (see bt_event_thread) */
-static volatile unsigned g_pair_mac0, g_pair_mac1;
-
 static void bt_cb(int r0, int r1, int r2, int r3) {
-    g_cb_args[0] = r0; g_cb_args[1] = r1; g_cb_args[2] = r2; g_cb_args[3] = r3;
-    __sync_synchronize();
-    g_cb_hits++;
-}
-
-static void pairing_assist(void) {
-    static unsigned seen_cb, seen_ev;
-    static int last_conf = 0x7fffffff, last_pin = 0x7fffffff;
-    unsigned cb = g_cb_hits, ev = g_ev_hits;
-    if (cb == seen_cb && ev == seen_ev) return;
-    int new_cb = cb != seen_cb;
-    seen_cb = cb;
-    seen_ev = ev;
-    if (new_cb)
-        log_line("BT-callback args=%08x %08x %08x %08x", (unsigned)g_cb_args[0],
-                 (unsigned)g_cb_args[1], (unsigned)g_cb_args[2], (unsigned)g_cb_args[3]);
-    unsigned m0 = g_pair_mac0, m1 = g_pair_mac1;
-    if (!m0 && !m1) return;
-    int conf = ksceBtReplyUserConfirmation(m0, m1, 1);
-    if (conf != last_conf) {
-        log_line("pair: ReplyUserConfirmation -> 0x%x%s", (unsigned)conf,
-                 conf == 0 ? " (accepted)" : "");
-        last_conf = conf;
-    }
-    static const unsigned char pin[4] = {'0', '0', '0', '0'};
-    int pr = ksceBtReplyPinCode(m0, m1, (unsigned char *)pin, 4);
-    if (pr != last_pin) {
-        log_line("pair: ReplyPinCode(0000) -> 0x%x%s", (unsigned)pr, pr == 0 ? " (accepted)" : "");
-        last_pin = pr;
-    }
+    (void)r0; (void)r1; (void)r2; (void)r3; /* only wakes the thread: the details are in the events */
 }
 
 /* Open one outbound L2CAP channel to `psm` with our source CID `scid`: create a key-4 channel (so
@@ -488,6 +455,8 @@ static int try_rfcomm_connreq(unsigned int mac0, unsigned int mac1) {
             return 0;
         }
         g_conn = conn;
+        g_link0 = mac0;
+        g_link1 = mac1;
         g_config_sent = 0;
         g_dcid = 0; g_cfg_rsp_ok = 0; g_cfg_req_seen = 0; g_sabm_sent = 0; g_our_chan = 0;
         g_dlc_sabm_sent = 0; g_msc_cmd_sent = 0; g_msc_rsp_sent = 0;
@@ -499,6 +468,7 @@ static int try_rfcomm_connreq(unsigned int mac0, unsigned int mac1) {
         log_line("  opened RFCOMM(scid 0x%04x) + SDP(scid 0x%04x) on conn=%p for %08x:%08x",
                  OUR_SCID, SDP_SCID, conn, mac0, mac1);
     } else {
+        g_bt_unlock(); /* was missing: the whole Bluetooth stack then hung until a reboot */
         log_line("  open: conn_get NULL for %08x:%08x", mac0, mac1);
         return -1;
     }
@@ -763,16 +733,17 @@ static int bt_event_thread(SceSize args, void *argp) {
                      ev.id, ev.mac0, ev.mac1,
                      *(uint32_t *)&ev.data[0], *(uint32_t *)&ev.data[4],
                      *(uint32_t *)&ev.data[8], *(uint32_t *)&ev.data[12]);
-            if (ev.mac0 || ev.mac1) {
-                g_pair_mac0 = ev.mac0;
-                g_pair_mac1 = ev.mac1;
-                __sync_synchronize();
-                g_ev_hits++;
-            }
+            SceInt64 now = ksceKernelGetSystemTimeWide();
+            unsigned status = ev.data[1];
+            if (ev.id == 0x06 && ev.mac0 == g_link0 && ev.mac1 == g_link1) g_pipe_up = 0;
+            rc_event(&ev, now);
             /* TX round-trip test: when a device connects (event 0x05), send it an L2CAP echo
              * request via SceBt's own exported test function, and watch our RX hook catch the
              * ECHO_RSP (code 0x09). Proves we can inject L2CAP AND correlate the reply. */
-            if (ev.id == 0x05 && (ev.mac0 || ev.mac1)) {
+            /* (Not for a controller that connects while the iPhone is already talking: opening its
+             * channels would reset the state of the iPhone's pipe.) */
+            if (ev.id == 0x05 && status == 0 && (ev.mac0 || ev.mac1) &&
+                (!g_pipe_up || (ev.mac0 == g_link0 && ev.mac1 == g_link1))) {
                 static const unsigned char echo[8] = {'V', 'I', 'T', 'A', 'P', 'L', 'A', 'Y'};
                 int r = ksceBtSendL2capEchoRequestForTest((int)ev.mac0, (int)ev.mac1,
                                                           (int)(uintptr_t)echo, (int)sizeof(echo));
@@ -793,6 +764,7 @@ static int bt_event_thread(SceSize args, void *argp) {
                     log_line("  open gave up after retries (last rc=%d)", orc);
             }
         } else {
+            rc_tick(ksceKernelGetSystemTimeWide());
             ksceKernelDelayThreadCB(100 * 1000);
         }
     }
@@ -871,7 +843,7 @@ int module_start(SceSize argc, const void *args) {
     g_bt_thread = ksceKernelCreateThread("l2capprobe_bt", bt_event_thread, 0x3C, 0x2000, 0, 0x10000, 0);
     if (g_bt_thread >= 0) ksceKernelStartThread(g_bt_thread, 0, NULL);
 
-    log_line("ready: pair+connect the iPhone and watch the L2CAP signaling");
+    log_line("ready (fix reco v3): the Vita calls the iPhone while VitaPlay runs");
     return SCE_KERNEL_START_SUCCESS;
 }
 

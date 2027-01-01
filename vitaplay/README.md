@@ -1,5 +1,8 @@
 # VitaPlay
 
+> Upstream's technical notes on the app, updated where this version differs. To install it, follow the
+> [step-by-step guide](../docs/INSTALL.md). What changed is in [CHANGES.md](../CHANGES.md).
+
 An experimental wireless CarPlay receiver for the PS Vita, written in C with VitaSDK. It is a
 port of the protocol stack in [PlayPort](https://github.com/youcci/playport), which itself is
 ported from [DiPlay](https://github.com/shihabal3amri/DiPlay) and
@@ -89,120 +92,30 @@ wifi_channel=0                   # optional; 0 lets the phone scan
 (`iap_relay=` from the bridge era is obsolete — the iAP2 tunnel now runs on the Vita — and is
 ignored.)
 
-### Router-free AP mode (experimental)
+### Router-free AP mode
 
-Instead of joining a router, the Vita can be its own Wi-Fi access point: set `ap_mode=1` in
-`ux0:data/VitaPlay/config.txt` (see `config.example.txt`) and install the `vitauap` kernel plugin.
+With `ap_mode=1` in `ux0:data/VitaPlay/config.txt` (see `config.example.txt`), the Vita is its own WPA2 access
+point, **VitaPlay-CP**. VitaPlay asks the `vitauap` plugin to raise it **under the running app** (the reverse
+order kernel-panics), configures `wlan0` as `192.168.5.1/24` and runs a small DHCP server.
 
-1. Copy `vitauap.skprx` (shipped inside the VPK at `ux0:app/VPLY00001/vitauap.skprx`) and add it
-   under `*KERNEL` in `ux0:tai/config.txt` next to `vitaplaybt.skprx`, then reboot.
-2. With `ap_mode=1`, launch VitaPlay. It asks the plugin to raise the SoftAP **under the running
-   app** (the reverse order kernel-panics), configures `wlan0` as `192.168.5.1/24` and runs a small
-   DHCP server.
-3. On the iPhone, join the open network **VitaPlay-CP** and connect as usual.
-
-`ux0:data/VitaPlay/softap.log` records the bring-up; VitaPlay's `log.txt` shows whether the AP came
-up or fell back to station mode. **Do not launch another app while the AP is up** (reboot to
-recover) — the AP only exists alongside VitaPlay.
+`ux0:data/VitaPlay/softap.log` records the bring-up. **Do not launch another app while the AP is up**.
 
 ## Build
 
 ```sh
 # VitaSDK in ~/vitasdk, plus: vdpm install mbedtls libsodium opus libvita2d
-make            # -> VitaPlay.vpk
+make            # -> VitaPlay.vpk, screens in English
+make LANGUE=fr  # -> the same app in French
 make assets     # regenerate the LiveArea images (needs Java)
 ```
 
 ## Install and set up
 
-### What you need first
-
-- A **PS Vita or PS TV on firmware 3.65**, jailbroken with **HENkaku + Ensō**. The kernel plugin's
-  reverse-engineered offsets are for 3.65; other firmware needs them re-derived (see FINDINGS.md).
-- **Unsafe Homebrew enabled** — *Settings → HENkaku Settings → Enable unsafe homebrew*. VitaPlay
-  loads a kernel plugin, so it will not run without this.
-- **VitaShell** on the Vita (to install the VPK and edit `config.txt`).
-- A way to copy files to the Vita: USB (VitaShell → `SELECT` for USB), or FTP (VitaShell → `SELECT`,
-  then connect to the shown `ftp://<vita-ip>:1337/`).
-- An **MFi accessory identity** — not shipped; see step 4.
-- An **iPhone** and a **Wi-Fi network both devices join** — or `ap_mode=1` so the Vita is the
-  access point itself (experimental, see *Router-free AP mode* above).
-
-### Step 1 — Install the app
-
-Copy **`VitaPlay.vpk`** to the Vita, open **VitaShell**, highlight the `.vpk`, press **✕**, and
-confirm the install. It installs as **VitaPlay** with title ID **`VPLY00001`**, and a VitaPlay bubble
-appears in the LiveArea.
-
-### Step 2 — Boot-load the Bluetooth kernel plugin
-
-The `vitaplaybt` kernel plugin **ships bundled inside the VPK** — installing the app in step 1 already
-placed it on the Vita at:
-
-```
-ux0:app/VPLY00001/vitaplaybt.skprx
-```
-
-(A **standalone copy, `vitaplaybt.skprx`, is also provided in this release** next to the VPK, in case
-you want to inspect it, keep it elsewhere, or load it from a different path. You do **not** need it if
-you installed the VPK — the bundled copy at the path above is the same file.)
-
-The plugin must be resident **before** VitaPlay launches — a userspace app can't load a kernel module
-it then calls, because syscall imports are bound at app-load time — so taiHEN loads it at boot:
-
-1. In VitaShell, open **`ux0:tai/config.txt`** (press **✕** on it, choose *Open decrypted* / edit).
-   If `ux0:tai/` or `config.txt` doesn't exist, create it (most Ensō setups already have one).
-2. Find the **`*KERNEL`** section (plugins listed under it load into the kernel). Add this line in
-   that section — **not** under `*main` (the userspace section):
-   ```
-   *KERNEL
-   ux0:app/VPLY00001/vitaplaybt.skprx
-   ```
-   If you prefer the standalone file, copy it somewhere (e.g. `ux0:tai/vitaplaybt.skprx`) and point
-   the line there instead — either path works, same plugin.
-3. **Save and reboot the Vita.** The plugin only takes effect after a full reboot.
-
-To confirm it loaded: launch VitaPlay — its status screen reports when the Bluetooth bootstrap is
-ready, and `ux0:data/VitaPlay/log.txt` logs the plugin pipe coming up. (If you use molecularShell,
-the taiHEN plugin list also shows `vitaplaybt` under the kernel modules.)
-
-### Step 3 — Provide the MFi accessory identity
-
-Copy your accessory identity into **`ux0:data/VitaPlay/offline-mfi/`**:
-
-- `identity.pk8` — the PKCS#8 P-256 private key
-- `certificate.p7b` — the matching certificate
-
-VitaPlay does **not** ship these, and you must not redistribute them. PlayPort's README documents
-where the public copies come from (DiPlay's release APK, under `assets/offline-mfi/`). Without a
-valid identity the MFi authentication step fails and the phone won't hand off to CarPlay.
-
-### Step 4 — Wi-Fi and first run
-
-1. Join the Vita to the **same Wi-Fi network as the iPhone** (Vita *Settings → Network*, or let
-   VitaPlay's on-screen setup below store it).
-2. Launch **VitaPlay**. On the home screen set the Wi-Fi **network name** (press **Square**) and
-   **password** (press **Triangle**) via the on-screen keyboard — no file editing needed. The status
-   panel shows the IP, device ID, whether the identity loaded, and the current Wi-Fi settings.
-3. On the **iPhone**, pair the Vita over **Bluetooth** (Settings → Bluetooth → tap the Vita), then
-   confirm the CarPlay prompt. The Vita runs the bootstrap on-device and the phone switches to
-   CarPlay over Wi-Fi — video appears on the Vita screen.
-
-### Troubleshooting
-
-- **VitaPlay crashes or closes instantly on launch** → Unsafe Homebrew isn't enabled, or the
-  `*KERNEL` line is missing / under the wrong section / points at the wrong path, or you didn't
-  reboot after editing `config.txt`.
-- **Status screen says the identity didn't load** → `identity.pk8` / `certificate.p7b` aren't in
-  `ux0:data/VitaPlay/offline-mfi/` (check exact filenames).
-- **Stuck on "Waiting for Wi-Fi"** → the Vita isn't connected to a network yet (step 4.1).
-- **Phone pairs but never switches to CarPlay** → usually the MFi identity (step 3) or the handoff
-  Wi-Fi settings not matching the network the iPhone is on.
-- **No audio** → known limitation (see "Known limitation" above); everything else should work.
+See the [step-by-step guide](../docs/INSTALL.md).
 
 Controls: touch screen → CarPlay touch. Cross/Circle/Triangle → select/back/home. Right stick →
 knob wheel (up/left previous, down/right next; holding repeats), left stick → knob nudges. Square → play/pause, or answer/hang up during a call. D-pad left/right → previous/next
-track, up/down → night/day. START (tapped on its own) → Siri. SELECT toggles the status panel.
+track, up/down → night/day. START (tapped on its own) → Siri. SELECT opens the details.
 START+SELECT quits. Logs go to `ux0:data/VitaPlay/log.txt`.
 
 Night mode follows the Vita's clock (night from 19:00 to 07:00) unless `config.txt` sets

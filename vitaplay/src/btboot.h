@@ -11,3 +11,6 @@
 /* Starts the bootstrap in a background thread. Safe to call when the kernel plugin is not resident:
  * the pipe reports "down" and the thread simply waits for a connection. */
 void btboot_start(void);
+
+/* VitaPlay closes: hand the iPhone back its Bluetooth, so that the next launch starts afresh. */
+void btboot_stop(void);

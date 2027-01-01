@@ -3,11 +3,17 @@
  */
 #pragma once
 
+#include <stdbool.h>
+
 /*
  * Ask the vitauap kernel plugin to raise the SoftAP under this running app, configure
  * wlan0 (192.168.5.1/24) through the SceNetPs syscalls and start the DHCP server.
  * On success fills g_config's Wi-Fi fields (SSID VitaPlay-CP, open) and g_config.ip.
- * Returns 0 on success, -1 when the plugin is absent or the AP did not come up, in
- * which case the caller should fall back to normal station mode.
+ * An AP left up by a previous launch is reused as it is, unless force is set.
+ * Blocks for up to 70 s: run it in its own thread. Progress and failures go to diag.h.
+ * Returns 0 on success, -1 when the plugin is absent or the AP did not come up.
  */
-int apmode_start(void);
+int apmode_start(bool force);
+
+/* Withdraws a request still pending when the user quits: the AP must not come up afterwards. */
+void apmode_cancel(void);

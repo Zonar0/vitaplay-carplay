@@ -1,5 +1,7 @@
 build/
+build-en/
 *.vpk
 btplugin/build/
 btplugin/stubs/
 btplugin/*.skprx
+build-*/

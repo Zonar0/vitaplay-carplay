@@ -11,6 +11,9 @@ capability is general: it's a SoftAP on the Vita.
 >
 > Experimental, GPL-3.0, as-is. Not affiliated with Apple or Sony.
 
+> **In this version** the plugin is fixed after it is compiled: see [`plugin/patch/fix.s`](plugin/patch/fix.s) and
+> [CHANGES.md](../CHANGES.md). `make` in `plugin/` gives `vitauap.skprx`, the fixed one.
+
 ## The idea in three points
 
 - **The chip can do AP mode.** Wi-Fi is a Marvell Avastar **88W8797** behind `SceWlanBt` (codename
